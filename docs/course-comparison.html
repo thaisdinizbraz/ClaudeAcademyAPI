@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso vs projeto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lesson-by-lesson audit, companion to the map and workflow pages
+   IDEA a progress strip: the course's 11 lessons as one row of cells, each coloured by how our code relates to it, plus the cells we built ahead
+   PICTURE the status strip across the full width, then a ruled lesson ledger
+   COLOUR white ground, ink #0b0b10, green = same, blue = adapted, amber = partial, red = missing, grey = no code
+   TYPE Space Grotesk 500 + Inter, JetBrains Mono for code
+   LAYOUT finding title across the top, strip beneath; then setup diff side by side; then ledger; then gaps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6068,#93a59a);--line:light-dark(#d9dde2,#24362b);--mist:light-dark(#eafaf2,#0d2318);--panel:light-dark(#f6f7f8,#0c1a12);--same:light-dark(#00a862,#2bd38a);--adapt:light-dark(#2f5bea,#7d9bff);--part:light-dark(#c27a00,#ffb84d);--miss:light-dark(#d23b3b,#ff7a7a);--none:light-dark(#c9cdd2,#3a4a40);--ahead:light-dark(#0b0b10,#e8f3ec)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);max-width:24ch}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
+h3{font-size:18px;margin-bottom:6px}
+.lede{font-size:17px;max-width:72ch;margin:12px 0 0}
+code{font:14px "JetBrains Mono",monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font:13.5px/1.5 "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0 0;overflow-x:auto}
+pre code{background:none;padding:0}
+.c{color:var(--mute)}
+.add{color:var(--same);font-weight:500}
+.strip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr)) 12px repeat(2,minmax(0,1.3fr));gap:4px;margin-top:26px}
+.cell{border-radius:6px;padding:10px 8px 8px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.cell b{font:600 22px "Space Grotesk",sans-serif}
+.cell span{font-size:12.5px;line-height:1.25}
+.cell.same{background:var(--same)}
+.cell.adapt{background:var(--adapt)}
+.cell.part{background:var(--part)}
+.cell.miss{background:var(--miss)}
+.cell.none{background:var(--none);color:var(--ink)}
+.cell.ahead{background:var(--bg);color:var(--ink);border:2px dashed var(--ahead)}
+.gap{border-left:2px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:820px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.gap{display:none}.cell{min-height:84px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.src{font-size:13px;color:var(--mute);margin-top:6px}
+.ledger{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:8px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
+.row .h{font:500 17px "Space Grotesk",sans-serif}
+.row .h small{display:block;font:13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.row p{margin:0}
+.row .k{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.why{grid-column:2/4;font-size:14.5px;color:var(--mute);margin-top:2px}
+.tag{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;padding:2px 8px;border-radius:10px;margin-top:6px}
+.t-same{background:var(--same)}.t-adapt{background:var(--adapt)}.t-part{background:var(--part)}.t-miss{background:var(--miss)}.t-none{background:var(--none);color:var(--ink)}.t-ahead{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}.why{grid-column:auto}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td:first-child{white-space:nowrap;font-weight:500}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;white-space:normal}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute)}}
+ol.gaps{padding-left:20px;margin:0}
+ol.gaps li{margin-bottom:12px;max-width:80ch}
+</style>
+
+<section class="band">
+<div class="wrap">
+<h1>Mesmas aulas, outra geração da API</h1>
+<p class="lede">O curso fixa <code>anthropic&lt;1</code>, <code>claude-haiku-4-5</code> e <code>.env</code>, e ensina prefill + stop sequences. O projeto usa <code>anthropic==2.12.0</code>, <code>claude-opus-5-5</code> e <code>ant auth login</code>, e troca o prefill por structured outputs. A lógica das aulas 4, 5 e 7 é a mesma; temperatura ficou de fora; e o projeto já está à frente na avaliação (graders e runner).</p>
+
+<div class="strip" role="img" aria-label="Status por aula: 1 e 9 sem código, 4 e 5 iguais, 2, 3, 8, 10 e 11 adaptadas, 7 parcial, 6 ausente; graders e run_eval além da aula 11.">
+<div class="cell none"><b>1</b><span>Acessar a API</span></div>
+<div class="cell adapt"><b>2</b><span>Chave da API</span></div>
+<div class="cell adapt"><b>3</b><span>Primeira request</span></div>
+<div class="cell same"><b>4</b><span>Multi-turn</span></div>
+<div class="cell same"><b>5</b><span>System prompt</span></div>
+<div class="cell miss"><b>6</b><span>Temperatura</span></div>
+<div class="cell part"><b>7</b><span>Streaming</span></div>
+<div class="cell adapt"><b>8</b><span>Dados estruturados</span></div>
+<div class="cell none"><b>9</b><span>Avaliação de prompt</span></div>
+<div class="cell adapt"><b>10</b><span>Workflow de eval</span></div>
+<div class="cell adapt"><b>11</b><span>Gerar dataset</span></div>
+<div class="gap"></div>
+<div class="cell ahead"><b>+</b><span>graders.py</span></div>
+<div class="cell ahead"><b>+</b><span>run_eval.py</span></div>
+</div>
+<div class="legend">
+<span><i style="background:var(--same)"></i>igual ao curso</span>
+<span><i style="background:var(--adapt)"></i>adaptado à API atual</span>
+<span><i style="background:var(--part)"></i>parcial</span>
+<span><i style="background:var(--miss)"></i>ausente</span>
+<span><i style="background:var(--none)"></i>aula sem código</span>
+<span><i style="border:2px dashed var(--ink)"></i>além da aula 11</span>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>A diferença está quase toda em chat()</h2>
+<div class="two">
+<div>
+<h3>Curso (aulas 8 e 11)</h3>
+<pre><code>load_dotenv()
+client = Anthropic()
+model = "claude-haiku-4-5"
+
+def chat(messages, system=None,
+         temperature=1.0, stop_sequences=[]):
+    params = {
+        "model": model,
+        "max_tokens": 1000,
+        "messages": messages,
+        "temperature": temperature,
+    }
+    if system:
+        params["system"] = system
+    if stop_sequences:
+        params["stop_sequences"] = stop_sequences
+    message = client.messages.create(**params)
+    return message.content[0].text</code></pre>
+<p class="src">Reconstruído a partir das páginas das aulas 3, 6, 8 e 11.</p>
+</div>
+<div>
+<h3>Projeto (src/academy/client.py)</h3>
+<pre><code><span class="c"># credentials from `ant auth login`</span>
+client = Anthropic()
+model = "claude-opus-5-5"
+
+def chat(messages, system=None,
+         stop_sequences=None, output_schema=None):
+    params = {
+        "model": model,
+        "max_tokens": 16000,
+        "messages": messages,
+<span class="add">        "betas": ["server-side-fallback-2026-07-01"],
+        "fallbacks": "default",</span>
+    }
+    if system: ...
+    if stop_sequences: ...
+<span class="add">    if output_schema:
+        params["output_config"] = {"format": {
+            "type": "json_schema", "schema": output_schema}}</span>
+    response = client.beta.messages.create(**params)
+<span class="add">    if response.stop_reason == "refusal":
+        raise RuntimeError(...)</span>
+    return next((b.text for b in response.content
+                 if b.type == "text"), "")</code></pre>
+<p class="src">Em verde: o que não existe no curso.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Aula por aula</h2>
+<div class="ledger">
+
+<div class="row"><div class="h">1 · Acessar a API<small>sem código</small><br><span class="tag t-none">sem código</span></div>
+<div><div class="k">Curso</div><p>Conceitual.</p></div><div><div class="k">Projeto</div><p>Nada a fazer.</p></div></div>
+
+<div class="row"><div class="h">2 e 3 · Chave e request<small>setup</small><br><span class="tag t-adapt">adaptado</span></div>
+<div><div class="k">Curso</div><p>Notebook, <code>pip install "anthropic&lt;1" python-dotenv</code>, chave em <code>.env</code>, Haiku 4.5, <code>max_tokens=1000</code>, <code>message.content[0].text</code>.</p></div>
+<div><div class="k">Projeto</div><p>Pacote <code>academy</code> instalado com <code>pip install -e .</code>, <code>anthropic==2.12.0</code>, login via <code>ant auth login</code>, Opus 5.5, <code>max_tokens=16000</code>. Não há script próprio da aula 3: ela virou <code>client.py</code>.</p></div>
+<p class="why">Por quê: o próprio curso avisa que SDKs ≥1 e modelos novos recusam <code>temperature</code> e prefill; o projeto escolheu a API atual e adaptou o resto.</p></div>
+
+<div class="row"><div class="h">4 · Multi-turn<small>lessons/multi_turn.py</small><br><span class="tag t-same">igual</span></div>
+<div><div class="k">Curso</div><p><code>add_user_message</code>, <code>add_assistant_message</code>, <code>chat</code> duas vezes guardando o histórico.</p></div>
+<div><div class="k">Projeto</div><p>Mesmos helpers e mesmo fluxo (pergunta sobre computação quântica, depois "Write another sentence").</p></div></div>
+
+<div class="row"><div class="h">5 · System prompt<small>lessons/system_prompts.py</small><br><span class="tag t-same">igual</span></div>
+<div><div class="k">Curso</div><p>Tutor de matemática paciente; <code>if system:</code> só adiciona o parâmetro quando existe. Mostra a chamada com e sem system.</p></div>
+<div><div class="k">Projeto</div><p>Mesmo prompt e mesmo padrão em <code>chat()</code>. Só a chamada com system está no script.</p></div></div>
+
+<div class="row"><div class="h">6 · Temperatura<small>sem arquivo</small><br><span class="tag t-miss">ausente</span></div>
+<div><div class="k">Curso</div><p><code>chat(..., temperature=1.0)</code>; compara <code>0.0</code> e <code>1.0</code>.</p></div>
+<div><div class="k">Projeto</div><p><code>chat()</code> não tem <code>temperature</code> e não existe <code>lessons/temperature.py</code>.</p></div>
+<p class="why">Por quê: o curso diz que Claude 4.7+ dá erro com temperatura diferente de 1.0 e que SDKs novos não têm o argumento. Com Opus 5.5, a aula não é reproduzível como escrita.</p></div>
+
+<div class="row"><div class="h">7 · Streaming<small>lessons/streaming.py</small><br><span class="tag t-part">parcial</span></div>
+<div><div class="k">Curso</div><p>Três formas: <code>create(stream=True)</code> imprimindo eventos crus; <code>messages.stream</code> com <code>text_stream</code>; <code>get_final_message()</code>.</p></div>
+<div><div class="k">Projeto</div><p>Só as duas últimas, em um bloco, com <code>flush=True</code>. Os eventos crus não aparecem e <code>final_message</code> é guardado mas não usado.</p></div></div>
+
+<div class="row"><div class="h">8 · Dados estruturados<small>lessons/structured_data.py</small><br><span class="tag t-adapt">adaptado</span></div>
+<div><div class="k">Curso</div><p>Prefill <code>"```json"</code> + <code>stop_sequences=["```"]</code> para tirar JSON de uma regra EventBridge, depois <code>json.loads</code>.</p></div>
+<div><div class="k">Projeto</div><p>O script só pede comandos AWS CLI em texto puro. O JSON garantido vem de <code>output_schema</code> em <code>chat()</code>, usado nos evals.</p></div>
+<p class="why">Por quê: Claude 4.6+ recusa requests que terminam com mensagem do assistente (prefill); o curso aponta structured outputs como substituto.</p></div>
+
+<div class="row"><div class="h">9 · Avaliação de prompt<small>sem código</small><br><span class="tag t-none">sem código</span></div>
+<div><div class="k">Curso</div><p>Conceitual.</p></div><div><div class="k">Projeto</div><p>Nada a fazer.</p></div></div>
+
+<div class="row"><div class="h">10 · Workflow de eval<small>evals/run_eval.py</small><br><span class="tag t-adapt">adaptado</span></div>
+<div><div class="k">Curso</div><p>Prompt v1 <em>"Please answer the user's question"</em> e v2 com <em>"ample detail"</em>, como f-strings soltas.</p></div>
+<div><div class="k">Projeto</div><p>Um <code>PROMPT_TEMPLATE</code> com <code>{task}</code> e <code>{format}</code>, pedindo só a solução, sem explicação nem cercas de código.</p></div></div>
+
+<div class="row"><div class="h">11 · Gerar dataset<small>evals/generate_dataset.py</small><br><span class="tag t-adapt">adaptado e ampliado</span></div>
+<div><div class="k">Curso</div><p>3 objetos só com <code>"task"</code>; prefill + stop sequence; <code>open('dataset.json', 'w')</code> sobrescreve; sugere Haiku para gerar dados.</p></div>
+<div><div class="k">Projeto</div><p>12 objetos (4 por formato) com <code>"task"</code> e <code>"format"</code>, casos de borda obrigatórios, <code>DATASET_SCHEMA</code>, salva em <code>evals/datasets/aws_tasks.json</code> com modo <code>"x"</code> e recusa se já existe. Usa Opus 5.5.</p></div>
+<p class="why">O campo <code>format</code> existe para o grader de sintaxe saber se valida Python, JSON ou regex.</p></div>
+
+<div class="row"><div class="h">Além da aula 11<small>graders.py · run_eval.py</small><br><span class="tag t-ahead">à frente</span></div>
+<div><div class="k">Curso</div><p>Até aqui, nada: rodar o eval e dar notas vem nas aulas seguintes.</p></div>
+<div><div class="k">Projeto</div><p>Grader de sintaxe (0 ou 10), grader por modelo com <code>GRADE_SCHEMA</code> (1–10), média, 4 threads, erros separados, relatório salvo em <code>results/</code>.</p></div>
+<p class="why">Vale comparar com as próximas aulas quando chegar nelas: o formato de nota e o prompt do juiz podem diferir do que o curso ensina.</p></div>
+
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Resumo das escolhas</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Ponto</th><th>Curso</th><th>Projeto</th></tr></thead>
+<tbody>
+<tr><td data-l="Ponto">Ambiente</td><td data-l="Curso">Jupyter notebook</td><td data-l="Projeto">pacote em <code>src/</code> + scripts</td></tr>
+<tr><td data-l="Ponto">SDK</td><td data-l="Curso"><code>anthropic&lt;1</code></td><td data-l="Projeto"><code>anthropic==2.12.0</code></td></tr>
+<tr><td data-l="Ponto">Credenciais</td><td data-l="Curso"><code>.env</code> + python-dotenv</td><td data-l="Projeto"><code>ant auth login</code></td></tr>
+<tr><td data-l="Ponto">Modelo</td><td data-l="Curso"><code>claude-haiku-4-5</code></td><td data-l="Projeto"><code>claude-opus-5-5</code></td></tr>
+<tr><td data-l="Ponto">max_tokens</td><td data-l="Curso">1000</td><td data-l="Projeto">16000</td></tr>
+<tr><td data-l="Ponto">JSON confiável</td><td data-l="Curso">prefill + stop sequence</td><td data-l="Projeto">structured outputs</td></tr>
+<tr><td data-l="Ponto">Temperatura</td><td data-l="Curso">parâmetro de <code>chat()</code></td><td data-l="Projeto">não existe</td></tr>
+<tr><td data-l="Ponto">Recusa</td><td data-l="Curso">não tratada</td><td data-l="Projeto"><code>RuntimeError</code> + fallback no servidor</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>O que daria para fechar</h2>
+<ol class="gaps">
+<li><b>Temperatura (aula 6).</b> Um <code>lessons/temperature.py</code> que mostre o erro com <code>temperature=0.0</code> no modelo atual documentaria a aula sem fingir que ela funciona.</li>
+<li><b>Streaming (aula 7).</b> Faltam os eventos crus de <code>create(stream=True)</code>; e <code>final_message</code> poderia ser impresso ou removido.</li>
+<li><b>Dados estruturados (aula 8).</b> O script da aula não mostra JSON; trocar por <code>chat(..., output_schema=...)</code> com a regra EventBridge deixaria a aula equivalente.</li>
+<li><b>Custo.</b> O curso sugere Haiku para gerar dados; o projeto usa Opus 5.5 em tudo, inclusive no grader. Um modelo por chamada em <code>chat()</code> permitiria escolher.</li>
+</ol>
+<p class="src" style="margin-top:14px">Fonte do curso: páginas das aulas 1–11 de academy.claude.com, lidas em 30/11/2026. Nenhuma mudança foi feita no projeto.</p>
+</div>
+</section>

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaudeAcademyAPI program map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical map for the person who wrote the code
+   IDEA a transit map: every route ends at one station, chat(), then the API
+   PICTURE full-width architecture map: lessons, library, API, evals pipeline, labelled arrows
+   COLOUR white ground, ink #0b0b10, signal green #00a862 for chat() and the hot path, mist #eafaf2
+   TYPE Space Grotesk 500 + Inter, JetBrains Mono for identifiers
+   LAYOUT title + one-line finding across the top, map full width beneath; then run flow, chat() anatomy, file table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6068,#93a59a);--line:light-dark(#d9dde2,#24362b);--mist:light-dark(#eafaf2,#0d2318);--green:light-dark(#00a862,#2bd38a);--panel:light-dark(#f6f7f8,#0c1a12);--api:light-dark(#0b0b10,#e8f3ec);--apiink:light-dark(#ffffff,#07130d);--warn:light-dark(#b25a00,#ffb066)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:10px}
+.lede{font-size:17px;max-width:70ch;margin:12px 0 0;color:var(--ink)}
+.lede code,p code,td code,li code{font:14px "JetBrains Mono",monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.figs div{font-size:14px;color:var(--mute)}
+.figs b{display:block;font:500 28px "Space Grotesk",sans-serif;color:var(--ink)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:20px 0 0}
+figure svg{display:block;width:100%;height:auto}
+.map svg{min-width:820px}
+.flow svg{min-width:820px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg text{font-family:Inter,system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+svg .mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+svg .small{font-size:12px;fill:var(--mute)}
+svg .zone{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600}
+svg .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .glbl{font-size:12px;font-weight:600;fill:var(--green);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.z{fill:var(--panel);stroke:var(--line)}
+.zl{fill:var(--mist);stroke:var(--green);stroke-opacity:.35}
+.za{fill:var(--api)}
+.b{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.bg{fill:var(--green)}
+.ba{fill:var(--apiink);stroke:none}
+.w{fill:var(--apiink)!important}
+.a{fill:none;stroke:var(--ink);stroke-width:1.4}
+.ag{fill:none;stroke:var(--green);stroke-width:2.4}
+.ad{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 4}
+.ae{fill:none;stroke:var(--warn);stroke-width:1.4;stroke-dasharray:3 3}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td:first-child{white-space:nowrap}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.notes{padding-left:18px;margin:0}
+ul.notes li{margin-bottom:10px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px;background:var(--mist);color:var(--green)}
+.tag.o{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.alt{background:var(--panel)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;white-space:normal}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute)}}
+</style>
+
+<section class="band">
+<div class="wrap">
+<h1>Every route ends at one function: <code style="font:inherit">chat()</code></h1>
+<p class="lede">The project is a thin shared library (<code>src/academy/client.py</code>) plus scripts that use it. Lessons send one or two requests and print the answer. The eval pipeline uses the same <code>chat()</code> three ways: to generate the test dataset, to answer each task, and to grade the answer. Only <code>streaming.py</code> talks to the SDK directly.</p>
+<div class="figs">
+<div><b>1</b>shared module</div>
+<div><b>4</b>lesson scripts</div>
+<div><b>3</b>eval scripts</div>
+<div><b>12</b>test cases (4 python · 4 json · 4 regex)</div>
+<div><b>2</b>API calls per test case</div>
+</div>
+
+<figure class="map">
+<div class="scroll">
+<svg viewBox="0 0 1120 620" role="img" aria-label="Architecture map: lessons and eval scripts all call chat() in client.py, which calls the Anthropic API; streaming.py bypasses chat().">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<g style="color:var(--ink)">
+<!-- zones -->
+<rect class="z" x="20" y="40" width="260" height="300" rx="10"/>
+<text class="zone" x="36" y="64">lessons/</text>
+<text class="small" x="36" y="82">standalone, run one at a time</text>
+<rect class="zl" x="370" y="40" width="330" height="300" rx="10"/>
+<text class="zone" x="386" y="64">src/academy/client.py</text>
+<text class="small" x="386" y="82">installed with pip install -e .</text>
+<rect class="za" x="820" y="40" width="280" height="300" rx="10"/>
+<text class="zone w" x="836" y="64">Anthropic API</text>
+<text class="small w" x="836" y="82" style="opacity:.75">auth: ant login profile or API key</text>
+<rect class="z" x="20" y="400" width="1080" height="200" rx="10"/>
+<text class="zone" x="36" y="424">evals/</text>
+<text class="small" x="36" y="442">generate once, then run and re-run to compare prompts</text>
+
+<!-- lessons -->
+<rect class="b" x="40" y="100" width="220" height="44" rx="6" style="stroke-dasharray:5 4"/>
+<text class="mono" x="54" y="127">streaming.py</text>
+<rect class="b" x="40" y="160" width="220" height="44" rx="6"/><text class="mono" x="54" y="187">multi_turn.py</text>
+<rect class="b" x="40" y="216" width="220" height="44" rx="6"/><text class="mono" x="54" y="243">system_prompts.py</text>
+<rect class="b" x="40" y="272" width="220" height="44" rx="6"/><text class="mono" x="54" y="299">structured_data.py</text>
+
+<!-- library -->
+<rect class="b" x="390" y="100" width="290" height="44" rx="6"/>
+<text class="mono" x="404" y="127">client = Anthropic() · model</text>
+<rect class="b" x="390" y="160" width="290" height="50" rx="6"/>
+<text class="mono" x="404" y="181">add_user_message()</text>
+<text class="mono" x="404" y="200">add_assistant_message()</text>
+<rect class="bg" x="390" y="228" width="290" height="88" rx="8"/>
+<text class="zone" x="404" y="254" style="fill:#fff;font-size:18px">chat()</text>
+<text x="404" y="276" style="fill:#fff;font-size:12px">messages · system · stop_sequences</text>
+<text x="404" y="294" style="fill:#fff;font-size:12px">output_schema → JSON structured output</text>
+<text x="404" y="309" style="fill:#fff;font-size:12px">refusal → RuntimeError</text>
+
+<!-- api -->
+<rect class="ba" x="840" y="100" width="240" height="44" rx="6"/>
+<text class="mono" x="854" y="127">messages.stream()</text>
+<rect class="ba" x="840" y="228" width="240" height="88" rx="6"/>
+<text class="mono" x="854" y="254">beta.messages.create()</text>
+<text class="small" x="854" y="276">model claude-opus-5-5</text>
+<text class="small" x="854" y="294">max_tokens 16000</text>
+<text class="small" x="854" y="309">server-side fallback beta</text>
+
+<!-- lessons -> chat -->
+<path class="ag" d="M260 182H320V262H388" marker-end="url(#ar)" style="color:var(--green)"/>
+<path class="ag" d="M260 238H320"/>
+<path class="ag" d="M260 294H320V262"/>
+<text class="glbl" x="292" y="336" text-anchor="middle">chat(messages, …)</text>
+<!-- helpers used by lessons -->
+<path class="ad" d="M535 210V226" />
+<text class="small" x="545" y="222">build list</text>
+<!-- streaming bypass -->
+<path class="ad" d="M150 100V24H960V98" marker-end="url(#ar)" style="color:var(--mute)"/>
+<text class="lbl" x="560" y="28" text-anchor="middle">streaming.py imports client + model and streams text directly (bypasses chat())</text>
+<!-- chat <-> api -->
+<path class="ag" d="M680 256H838" marker-end="url(#ar)" style="color:var(--green)"/>
+<text class="glbl" x="760" y="248" text-anchor="middle">create(**params)</text>
+<path class="a" d="M840 296H682" marker-end="url(#ar)"/>
+<text class="lbl" x="760" y="288" text-anchor="middle">first text block</text>
+<path class="ad" d="M680 122H760V246"/>
+<text class="small" x="700" y="116">client, model</text>
+
+<!-- evals boxes -->
+<rect class="b" x="40" y="470" width="170" height="64" rx="6"/>
+<text class="mono" x="54" y="497">generate_dataset.py</text>
+<text class="small" x="54" y="517">run manually, once</text>
+<rect class="b" x="290" y="470" width="170" height="64" rx="6" style="stroke:var(--green)"/>
+<text class="mono" x="304" y="497">aws_tasks.json</text>
+<text class="small" x="304" y="517">12 × {task, format}</text>
+<rect class="b" x="540" y="470" width="160" height="64" rx="6" style="stroke-width:2;stroke:var(--ink)"/>
+<text class="mono" x="554" y="497">run_eval.py</text>
+<text class="small" x="554" y="517">--limit N · 4 threads</text>
+<rect class="b" x="780" y="470" width="140" height="64" rx="6"/>
+<text class="mono" x="794" y="497">graders.py</text>
+<text class="small" x="794" y="517">syntax + model</text>
+<rect class="b" x="960" y="470" width="125" height="64" rx="6" style="stroke-dasharray:5 4"/>
+<text class="mono" x="974" y="497">results/</text>
+<text class="small" x="974" y="517">gitignored</text>
+
+<!-- evals flow -->
+<path class="a" d="M210 502H288" marker-end="url(#ar)"/><text class="lbl" x="250" y="494" text-anchor="middle">writes once</text>
+<path class="a" d="M460 502H538" marker-end="url(#ar)"/><text class="lbl" x="500" y="494" text-anchor="middle">reads</text>
+<path class="a" d="M700 502H778" marker-end="url(#ar)"/><text class="lbl" x="740" y="494" text-anchor="middle">grade()</text>
+<path class="a" d="M620 534V580H1022V536" marker-end="url(#ar)"/><text class="lbl" x="820" y="584" text-anchor="middle">saves YYYYMMDD-HHMMSS.json</text>
+
+<!-- evals -> chat -->
+<path class="ag" d="M125 470V372H420V318" marker-end="url(#ar)" style="color:var(--green)"/>
+<text class="glbl" x="250" y="366" text-anchor="middle">① make tasks (DATASET_SCHEMA)</text>
+<path class="ag" d="M600 470V318" marker-end="url(#ar)" style="color:var(--green)"/>
+<text class="glbl" x="604" y="390">② answer task</text>
+<path class="ag" d="M850 470V372H660V318" marker-end="url(#ar)" style="color:var(--green)"/>
+<text class="glbl" x="760" y="366" text-anchor="middle">③ judge (GRADE_SCHEMA)</text>
+</g>
+</svg>
+</div>
+<figcaption>Green is the request path into the API. Dashed means "uses without calling chat()" or "generated, not in git". ① runs once when the dataset is created; ② and ③ run for every test case on each eval run.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>One eval run: each case is answered, then scored twice and averaged</h2>
+<p style="max-width:75ch;margin:0">The prompt under test is <code>PROMPT_TEMPLATE</code> in <code>run_eval.py</code>. Change it, rerun, and compare the saved reports. Four test cases run in parallel; a failed call becomes an error entry instead of a zero, so it doesn't drag the average down.</p>
+<figure class="flow">
+<div class="scroll">
+<svg viewBox="0 0 1120 300" role="img" aria-label="Per test case: format prompt, call chat, strip code fence, grade syntax 0 or 10 and grade by model 1 to 10, average the two; errors are recorded separately.">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g style="color:var(--ink)">
+<rect class="b" x="10" y="100" width="140" height="70" rx="6"/>
+<text class="mono" x="24" y="128">dataset[:limit]</text>
+<text class="small" x="24" y="150">ThreadPool × 4</text>
+<path class="a" d="M150 135H178" marker-end="url(#ar2)"/>
+<rect class="b" x="180" y="100" width="150" height="70" rx="6"/>
+<text class="mono" x="194" y="128">PROMPT_TEMPLATE</text>
+<text class="small" x="194" y="150">.format(task, format)</text>
+<path class="ag" d="M330 135H358" marker-end="url(#ar2)" style="color:var(--green)"/>
+<rect class="bg" x="360" y="100" width="110" height="70" rx="6"/>
+<text x="374" y="128" class="zone" style="fill:#fff">chat()</text>
+<text x="374" y="150" style="fill:#fff;font-size:12px">API call ②</text>
+<path class="a" d="M470 135H498" marker-end="url(#ar2)"/>
+<rect class="b" x="500" y="100" width="160" height="70" rx="6"/>
+<text class="mono" x="514" y="128">strip_code_fence</text>
+<text class="small" x="514" y="150">unwrap one ``` block</text>
+<path class="a" d="M660 135H690V70H718" marker-end="url(#ar2)"/>
+<path class="a" d="M690 135V200H718" marker-end="url(#ar2)"/>
+<rect class="b" x="720" y="40" width="190" height="64" rx="6"/>
+<text class="mono" x="734" y="66">grade_syntax</text>
+<text class="small" x="734" y="88">ast / json / re → 10 or 0</text>
+<rect class="b" x="720" y="168" width="190" height="64" rx="6" style="stroke:var(--green);stroke-width:2"/>
+<text class="mono" x="734" y="194">grade_by_model</text>
+<text class="small" x="734" y="216">chat() ③ → score 1–10</text>
+<path class="a" d="M910 72H950V122H978" marker-end="url(#ar2)"/>
+<path class="a" d="M910 200H950V148"/>
+<rect class="b" x="980" y="100" width="130" height="70" rx="6" style="stroke:var(--ink);stroke-width:2"/>
+<text class="zone" x="994" y="128">score</text>
+<text class="small" x="994" y="150">(syntax + model) / 2</text>
+<path class="ae" d="M415 170V270H1045V172" marker-end="url(#ar2)" style="color:var(--warn)"/>
+<text class="lbl" x="730" y="274" text-anchor="middle" style="fill:var(--warn)">AnthropicError · RuntimeError (refusal) · JSONDecodeError → result["error"], excluded from the average</text>
+</g>
+</svg>
+</div>
+<figcaption>After all cases finish, <code>print_report</code> prints one line per case and the average over graded cases, then the full report (template + results) is written to <code>evals/results/</code>.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap grid2">
+<div>
+<h2>What chat() sends</h2>
+<div class="scroll"><table>
+<thead><tr><th>Argument</th><th>Becomes</th></tr></thead>
+<tbody>
+<tr><td><code>messages</code></td><td>the conversation list built with the two helpers</td></tr>
+<tr><td><code>system</code></td><td><code>system</code> param (used by system_prompts.py)</td></tr>
+<tr><td><code>stop_sequences</code></td><td>passed through when given; no caller uses it yet</td></tr>
+<tr><td><code>output_schema</code></td><td><code>output_config.format</code> = json_schema, so the reply is guaranteed JSON</td></tr>
+<tr><td>always</td><td><code>model</code>, <code>max_tokens=16000</code>, beta <code>server-side-fallback-2026-07-01</code>, <code>fallbacks="default"</code></td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">It returns only the first text block as a string. A <code>stop_reason</code> of <code>refusal</code> raises <code>RuntimeError</code>; everything else is the caller's job, including <code>json.loads</code> on schema replies.</p>
+</div>
+<div>
+<h2>Who calls what</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>File</th><th>Uses</th><th class="n">API calls</th></tr></thead>
+<tbody>
+<tr><td data-l="File"><code>multi_turn.py</code></td><td data-l="Uses">helpers, chat ×2 with history</td><td data-l="API calls" class="n">2</td></tr>
+<tr><td data-l="File"><code>system_prompts.py</code></td><td data-l="Uses">chat(system=tutor)</td><td data-l="API calls" class="n">1</td></tr>
+<tr><td data-l="File"><code>structured_data.py</code></td><td data-l="Uses">chat, plain-text instructions</td><td data-l="API calls" class="n">1</td></tr>
+<tr><td data-l="File"><code>streaming.py</code></td><td data-l="Uses">client.messages.stream</td><td data-l="API calls" class="n">1</td></tr>
+<tr><td data-l="File"><code>generate_dataset.py</code></td><td data-l="Uses">chat(output_schema)</td><td data-l="API calls" class="n">1</td></tr>
+<tr><td data-l="File"><code>run_eval.py</code></td><td data-l="Uses">chat + graders.grade</td><td data-l="API calls" class="n">2 × N</td></tr>
+<tr><td data-l="File"><code>graders.py</code></td><td data-l="Uses">ast, json, re, chat(output_schema)</td><td data-l="API calls" class="n">1 per case</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Worth knowing</h2>
+<ul class="notes">
+<li><span class="tag">design</span> <code>generate_dataset.py</code> refuses to run if <code>aws_tasks.json</code> exists and opens it with mode <code>"x"</code>, so the versioned dataset only changes when you delete it on purpose.</li>
+<li><span class="tag">design</span> <code>GRADE_SCHEMA</code> puts strengths, weaknesses and reasoning before <code>score</code>, so the judge writes its reasoning before it picks a number.</li>
+<li><span class="tag o">watch</span> <code>run_eval.py</code> imports <code>from graders import grade</code>. That works because Python adds the script's folder to the path, so run it as <code>python evals/run_eval.py</code>, not as a module.</li>
+<li><span class="tag o">watch</span> <code>streaming.py</code> uses the non-beta <code>messages.stream</code>, so it doesn't get chat()'s refusal check or the server-side fallback.</li>
+<li><span class="tag">design</span> <code>strip_code_fence</code> only unwraps a reply that is a single fenced block; replies with several blocks are left as-is.</li>
+</ul>
+</div>
+</section>
