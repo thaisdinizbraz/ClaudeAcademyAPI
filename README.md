@@ -32,10 +32,25 @@ python evals/run_eval.py            # all test cases
 python evals/run_eval.py --limit 3  # first 3 only
 ```
 
+## Documentation
+
+Visual docs live in `docs/` as standalone HTML pages; open them in a browser:
+
+| Page | What it shows |
+|------|---------------|
+| [docs/architecture.html](docs/architecture.html) | How the modules fit together: lessons, `client.py`, evals and the API |
+| [docs/workflow.html](docs/workflow.html) | Developer workflow: setup, lessons, dataset, eval loop, git (pt-BR) |
+| [docs/call-graph.html](docs/call-graph.html) | Function calls between files, down to the SDK (pt-BR) |
+| [docs/course-comparison.html](docs/course-comparison.html) | Lesson-by-lesson code comparison with the course, lessons 1-11 (pt-BR) |
+| [docs/file-structure-vs-course.html](docs/file-structure-vs-course.html) | Course file layout vs this project's layout (pt-BR) |
+
+The course comparisons reflect the course pages as read on 2026-11-30.
+
 ## Current structure
 
 ```
 ClaudeAcademyAPI/
+├── docs/                        # visual docs (HTML)
 ├── src/
 │   └── academy/
 │       ├── __init__.py
@@ -62,6 +77,7 @@ Target layout as the course progresses:
 
 ```
 ClaudeAcademyAPI/
+├── docs/                        # visual docs (HTML)
 ├── src/
 │   └── academy/
 │       ├── __init__.py

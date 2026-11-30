@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquivos: curso vs projeto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: file-layout audit, same family as the map, workflow and lesson comparison pages
+   IDEA a move plan: the course's single notebook folder on the left, our tree on the right, a line for every piece that moved
+   PICTURE full-width two-tree mapping with connectors; dropped items end in a cross, new files in dashed boxes
+   COLOUR white ground, ink #0b0b10, green = moved as-is, blue = moved and changed, red = dropped, dashed ink = new
+   TYPE Space Grotesk 500 + Inter, JetBrains Mono for paths
+   LAYOUT finding title across the top, the mapping full width beneath; then mapping table; then git history strip; then notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6068,#93a59a);--line:light-dark(#d9dde2,#24362b);--mist:light-dark(#eafaf2,#0d2318);--panel:light-dark(#f6f7f8,#0c1a12);--same:light-dark(#00a862,#2bd38a);--adapt:light-dark(#2f5bea,#7d9bff);--miss:light-dark(#d23b3b,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);max-width:26ch}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
+.lede{font-size:17px;max-width:72ch;margin:12px 0 0}
+code{font:14px "JetBrains Mono",monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:22px 0 0}
+figure svg{display:block;width:100%;height:auto;min-width:860px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:82ch}
+svg text{font-family:Inter,system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+svg .p{font-family:"JetBrains Mono",monospace;font-size:13px}
+svg .d{fill:var(--mute)}
+svg .h{font-family:"Space Grotesk",sans-serif;font-size:16px;font-weight:600}
+svg .s{font-size:12px;fill:var(--mute)}
+svg .x{font-size:12px;fill:var(--miss);font-weight:600}
+.r{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.rn{fill:var(--bg);stroke:var(--ink);stroke-width:1.3;stroke-dasharray:5 4}
+.rl{fill:var(--panel);stroke:var(--line);stroke-dasharray:3 3}
+.nb{fill:var(--panel);stroke:var(--line)}
+.cs{fill:none;stroke:var(--same);stroke-width:2.2}
+.ca{fill:none;stroke:var(--adapt);stroke-width:2.2}
+.cx{fill:none;stroke:var(--miss);stroke-width:2;stroke-dasharray:5 4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 12px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute);flex:none}}
+.hist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-top:6px}
+.hist div{padding:12px 16px 4px 0;border-right:1px solid var(--line);margin-right:16px}
+.hist div:last-child{border-right:0}
+.hist b{display:block;font:500 17px "Space Grotesk",sans-serif;margin-bottom:4px}
+.hist small{display:block;font:13px "JetBrains Mono",monospace;color:var(--mute);margin-bottom:6px}
+.hist p{margin:0;font-size:15px}
+@media(max-width:820px){.hist{grid-template-columns:minmax(0,1fr)}.hist div{border-right:0;border-bottom:1px solid var(--line);margin-right:0;padding-bottom:12px}}
+ul.notes{padding-left:18px;margin:0}
+ul.notes li{margin-bottom:10px;max-width:82ch}
+</style>
+
+<section class="band">
+<div class="wrap">
+<h1>O curso cabe numa pasta; o projeto virou um pacote</h1>
+<p class="lede">Até a aula 11, o curso só nomeia três arquivos, todos ao lado de um notebook sem nome definido: <code>.env</code>, <code>.gitignore</code> e <code>dataset.json</code>. O curso não distribui os notebooks. No projeto, cada célula do notebook virou um arquivo com lugar próprio: setup e helpers em <code>src/academy/</code>, uma aula por script em <code>lessons/</code>, tudo de avaliação em <code>evals/</code>.</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1120 600" role="img" aria-label="Mapeamento: células do notebook do curso viram client.py, scripts em lessons e scripts em evals; dataset.json vira evals/datasets/aws_tasks.json; .env e a aula de temperatura não têm destino; graders, run_eval, results, README e __init__ são novos.">
+<g>
+<text class="h" x="20" y="30">Curso: uma pasta</text>
+<text class="s" x="20" y="48">o que as aulas 1–11 mandam criar</text>
+<text class="h" x="740" y="30">Projeto: ClaudeAcademyAPI/</text>
+<text class="s" x="740" y="48">o que está no disco hoje</text>
+
+<!-- notebook group -->
+<rect class="nb" x="20" y="56" width="380" height="336" rx="8"/>
+<text class="p" x="34" y="75">notebook.ipynb</text><text class="s" x="168" y="75">nome livre, células:</text>
+
+<g id="L">
+<rect class="r" x="44" y="90" width="340" height="28" rx="5"/><text class="p" x="56" y="109">%pip · load_dotenv · client</text>
+<rect class="r" x="44" y="124" width="340" height="28" rx="5"/><text class="p" x="56" y="143">add_*_message · chat()</text>
+<rect class="r" x="44" y="158" width="340" height="28" rx="5"/><text x="56" y="177">aula 4 · multi-turn</text>
+<rect class="r" x="44" y="192" width="340" height="28" rx="5"/><text x="56" y="211">aula 5 · system prompt</text>
+<rect class="r" x="44" y="226" width="340" height="28" rx="5"/><text x="56" y="245">aula 7 · streaming</text>
+<rect class="r" x="44" y="260" width="340" height="28" rx="5"/><text x="56" y="279">aula 8 · prefill + stop sequences</text>
+<rect class="r" x="44" y="294" width="340" height="28" rx="5"/><text x="56" y="313">aula 6 · temperatura</text>
+<rect class="r" x="44" y="328" width="340" height="28" rx="5"/><text x="56" y="347">aula 10 · prompt v1 / v2</text>
+<rect class="r" x="44" y="362" width="340" height="24" rx="5" style="display:none"/>
+</g>
+<rect class="r" x="44" y="362" width="340" height="0" style="display:none"/>
+<!-- aula 11 inside notebook -->
+<rect class="r" x="20" y="404" width="380" height="28" rx="5"/><text x="34" y="423">aula 11 · generate_dataset()</text><text class="s" x="232" y="423">célula do notebook</text>
+<rect class="r" x="20" y="448" width="380" height="28" rx="5"/><text class="p" x="34" y="467">dataset.json</text><text class="s" x="150" y="467">aula 11, open(…, "w")</text>
+<rect class="r" x="20" y="482" width="380" height="28" rx="5"/><text class="p" x="34" y="501">.gitignore</text><text class="s" x="150" y="501">aula 3, ignora .env</text>
+<rect class="r" x="20" y="516" width="380" height="28" rx="5"/><text class="p" x="34" y="535">.env</text><text class="s" x="150" y="535">aula 3, ANTHROPIC_API_KEY</text>
+
+<!-- right tree -->
+<rect class="r" x="740" y="56" width="360" height="28" rx="5"/><text class="p" x="752" y="75">pyproject.toml</text>
+<rect class="rn" x="740" y="90" width="360" height="28" rx="5"/><text class="p" x="752" y="109"><tspan class="d">src/academy/</tspan>__init__.py</text>
+<rect class="r" x="740" y="124" width="360" height="28" rx="5"/><text class="p" x="752" y="143"><tspan class="d">src/academy/</tspan>client.py</text>
+<rect class="r" x="740" y="158" width="360" height="28" rx="5"/><text class="p" x="752" y="177"><tspan class="d">lessons/</tspan>multi_turn.py</text>
+<rect class="r" x="740" y="192" width="360" height="28" rx="5"/><text class="p" x="752" y="211"><tspan class="d">lessons/</tspan>system_prompts.py</text>
+<rect class="r" x="740" y="226" width="360" height="28" rx="5"/><text class="p" x="752" y="245"><tspan class="d">lessons/</tspan>streaming.py</text>
+<rect class="r" x="740" y="260" width="360" height="28" rx="5"/><text class="p" x="752" y="279"><tspan class="d">lessons/</tspan>structured_data.py</text>
+<rect class="rn" x="740" y="294" width="360" height="28" rx="5"/><text class="p" x="752" y="313"><tspan class="d">evals/</tspan>graders.py</text>
+<rect class="r" x="740" y="328" width="360" height="28" rx="5"/><text class="p" x="752" y="347"><tspan class="d">evals/</tspan>run_eval.py</text>
+<rect class="rn" x="740" y="362" width="360" height="28" rx="5"/><text class="p" x="752" y="381"><tspan class="d">evals/</tspan>results/</text><text class="s" x="1000" y="381">gitignored</text>
+<rect class="r" x="740" y="404" width="360" height="28" rx="5"/><text class="p" x="752" y="423"><tspan class="d">evals/</tspan>generate_dataset.py</text>
+<rect class="r" x="740" y="448" width="360" height="28" rx="5"/><text class="p" x="752" y="467"><tspan class="d">evals/datasets/</tspan>aws_tasks.json</text>
+<rect class="r" x="740" y="482" width="360" height="28" rx="5"/><text class="p" x="752" y="501">.gitignore</text>
+<rect class="rn" x="740" y="516" width="360" height="28" rx="5"/><text class="p" x="752" y="535">README.md</text>
+<rect class="rl" x="740" y="550" width="360" height="28" rx="5"/><text class="p" x="752" y="569">.venv/ · .claude/</text><text class="s" x="960" y="569">locais, fora do git</text>
+
+<!-- connectors -->
+<path class="ca" d="M384 104C560 104 560 70 738 70"/>
+<path class="ca" d="M384 104C560 104 560 138 738 138"/>
+<path class="ca" d="M384 138H738"/>
+<path class="cs" d="M384 172H738"/>
+<path class="cs" d="M384 206H738"/>
+<path class="ca" d="M384 240H738"/>
+<path class="ca" d="M384 274H738"/>
+<path class="cx" d="M384 308H540"/><text class="x" x="548" y="312">✕ sem arquivo</text>
+<path class="ca" d="M384 342H738"/><text class="s" x="560" y="336" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">PROMPT_TEMPLATE</text>
+<path class="ca" d="M400 418H738"/>
+<path class="ca" d="M400 462H738"/><text class="s" x="560" y="456" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">renomeado e movido</text>
+<path class="ca" d="M400 496H738"/><text class="s" x="560" y="490" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">+ .venv, cache, results/</text>
+<path class="cx" d="M400 530H540"/><text class="x" x="548" y="534">✕ ant auth login</text>
+</g>
+</svg>
+</div>
+<figcaption>Cada linha é uma peça do curso indo para o lugar dela no projeto. Verde: mesmo conteúdo, só mudou de arquivo. Azul: mudou de arquivo e de forma. Vermelho: não tem destino. Caixas tracejadas à direita não existem no curso.</figcaption>
+<div class="legend">
+<span><i style="border-color:var(--same)"></i>movido igual</span>
+<span><i style="border-color:var(--adapt)"></i>movido e adaptado</span>
+<span><i style="border-color:var(--miss);border-top-style:dashed"></i>descartado</span>
+<span><i style="border-color:var(--ink);border-top-style:dashed"></i>novo no projeto</span>
+</div>
+</figure>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Para onde foi cada coisa, e por quê</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>No curso</th><th>No projeto</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td data-l="No curso">célula <code>%pip install "anthropic&lt;1" python-dotenv</code></td><td data-l="No projeto"><code>pyproject.toml</code> com <code>anthropic==2.12.0</code></td><td data-l="Motivo">dependência declarada uma vez; <code>pip install -e .</code> deixa <code>academy</code> importável de qualquer pasta</td></tr>
+<tr><td data-l="No curso">células de setup e helpers, repetidas a cada aula com <code>chat()</code> crescendo</td><td data-l="No projeto"><code>src/academy/client.py</code></td><td data-l="Motivo">uma única versão de <code>chat()</code> que todos os scripts importam</td></tr>
+<tr><td data-l="No curso">células das aulas 4, 5, 7, 8</td><td data-l="No projeto">um arquivo cada em <code>lessons/</code></td><td data-l="Motivo">cada aula roda sozinha, sem reexecutar o notebook inteiro</td></tr>
+<tr><td data-l="No curso">célula da aula 6</td><td data-l="No projeto">nenhum</td><td data-l="Motivo">temperatura ≠ 1.0 dá erro no modelo atual</td></tr>
+<tr><td data-l="No curso">prompts v1/v2 da aula 10</td><td data-l="No projeto"><code>PROMPT_TEMPLATE</code> em <code>evals/run_eval.py</code></td><td data-l="Motivo">o prompt testado fica junto do código que o testa</td></tr>
+<tr><td data-l="No curso">célula <code>generate_dataset()</code></td><td data-l="No projeto"><code>evals/generate_dataset.py</code></td><td data-l="Motivo">roda à parte, uma vez, e não junto das aulas</td></tr>
+<tr><td data-l="No curso"><code>dataset.json</code> ao lado do notebook</td><td data-l="No projeto"><code>evals/datasets/aws_tasks.json</code>, versionado</td><td data-l="Motivo">nome diz o conteúdo; pasta comporta outros datasets; não é sobrescrito</td></tr>
+<tr><td data-l="No curso"><code>.gitignore</code> só com <code>.env</code></td><td data-l="No projeto"><code>.gitignore</code> com <code>.venv/</code>, <code>.env</code>, cache, <code>*.egg-info/</code>, <code>evals/results/</code>, settings locais</td><td data-l="Motivo">o projeto gera mais coisas locais que não devem ir para o git</td></tr>
+<tr><td data-l="No curso"><code>.env</code> com a chave</td><td data-l="No projeto">nenhum</td><td data-l="Motivo">credencial vem do perfil do <code>ant auth login</code>; nada de segredo na pasta</td></tr>
+<tr><td data-l="No curso">—</td><td data-l="No projeto"><code>evals/graders.py</code>, <code>evals/run_eval.py</code>, <code>evals/results/</code></td><td data-l="Motivo">aulas seguintes à 11; o curso ainda não pede esses arquivos</td></tr>
+<tr><td data-l="No curso">—</td><td data-l="No projeto"><code>README.md</code>, <code>src/academy/__init__.py</code></td><td data-l="Motivo">documentação do repo e pacote Python</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Como chegamos aqui: o git mostra a mudança de layout</h2>
+<div class="hist">
+<div><b>Parecido com o curso</b><small>5fd478d</small><p>Tudo num só <code>main.py</code> com seções por aula, como células; <code>requirements.txt</code> com <code>python-dotenv</code>; <code>.env.example</code>; <code>dataset.json</code> na raiz.</p></div>
+<div><b>Sem .env</b><small>4438d07</small><p>Troca de python-dotenv por <code>ant auth login</code>. O layout ainda é de arquivo único.</p></div>
+<div><b>Reestruturação</b><small>262fc53</small><p>Some <code>main.py</code>, <code>requirements.txt</code> e <code>.env.example</code>. Nascem <code>src/</code>, <code>lessons/</code>, <code>evals/</code> e <code>pyproject.toml</code>; o dataset vira <code>aws_tasks.json</code>.</p></div>
+<div><b>Avaliação</b><small>2d630b8</small><p>Entram <code>graders.py</code> e <code>run_eval.py</code>; <code>evals/results/</code> vai para o <code>.gitignore</code>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Pontos a ter em mente</h2>
+<ul class="notes">
+<li>Quando o curso disser "carregue o <code>dataset.json</code>", no projeto o caminho é <code>evals/datasets/aws_tasks.json</code>, e o formato tem o campo extra <code>format</code>.</li>
+<li>O notebook do curso guarda estado entre células; aqui cada script começa do zero e importa de <code>academy.client</code>. Uma mudança em <code>chat()</code> vale para todas as aulas ao mesmo tempo.</li>
+<li><code>run_eval.py</code> importa <code>graders</code> pela pasta do script, não pelo pacote. Se <code>evals/</code> crescer, faz sentido mover os graders para <code>src/academy/</code>.</li>
+<li>O README já prevê uma pasta <code>tests/</code> (pytest, sem chamadas reais à API) que ainda não existe e que o curso não pede.</li>
+<li>Os dois relatórios atuais em <code>evals/results/</code> (25/11) ficam só na sua máquina.</li>
+</ul>
+<p style="font-size:13px;color:var(--mute);margin-top:16px">Fonte do curso: páginas das aulas 1–11 em academy.claude.com, lidas em 30/11/2026. Nenhuma mudança foi feita no projeto.</p>
+</div>
+</section>

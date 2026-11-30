@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaudeAcademyAPI workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a developer workflow, companion to the program map
+   IDEA a transit line: three one-way stations, then a loop line that is ridden many times, then the git terminus
+   PICTURE full-width route: setup → lessons → dataset, the eval loop with its return track, git lane below
+   COLOUR white ground, ink #0b0b10, signal green #00a862 for the loop, mist #eafaf2
+   TYPE Space Grotesk 500 + Inter, JetBrains Mono for commands
+   LAYOUT title and lede across the top, route full width; then one band per stage with its commands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6068,#93a59a);--line:light-dark(#d9dde2,#24362b);--mist:light-dark(#eafaf2,#0d2318);--green:light-dark(#00a862,#2bd38a);--panel:light-dark(#f6f7f8,#0c1a12);--warn:light-dark(#b25a00,#ffb066)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+.lede{font-size:17px;max-width:72ch;margin:12px 0 0}
+code{font:14px "JetBrains Mono",monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font:14px/1.5 "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0 0;overflow-x:auto}
+pre code{background:none;padding:0}
+.c{color:var(--mute)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:22px 0 0}
+figure svg{display:block;width:100%;height:auto;min-width:840px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg text{font-family:Inter,system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+svg .mono{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+svg .t{font-family:"Space Grotesk",sans-serif;font-size:17px;font-weight:600}
+svg .small{font-size:12px;fill:var(--mute)}
+svg .lbl{font-size:12px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .glbl{font-size:12px;font-weight:600;fill:var(--green);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .num{font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:600;fill:var(--bg)}
+.b{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.bl{fill:var(--mist);stroke:var(--green);stroke-width:1.6}
+.zone{fill:none;stroke:var(--green);stroke-width:1.4;stroke-dasharray:6 5;stroke-opacity:.6}
+.dot{fill:var(--ink)}
+.dotg{fill:var(--green)}
+.a{fill:none;stroke:var(--ink);stroke-width:1.6}
+.ag{fill:none;stroke:var(--green);stroke-width:3}
+.ad{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 4}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 32px}
+.step{border-top:2px solid var(--ink);padding-top:12px}
+.step.g{border-color:var(--green)}
+.step p{margin:4px 0 0}
+.meta{font-size:14px;color:var(--mute);margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td:first-child{white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;white-space:normal}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute)}}
+</style>
+
+<section class="band">
+<div class="wrap">
+<h1>Três etapas de uma vez só, depois um ciclo que se repete</h1>
+<p class="lede">Setup, aulas e dataset acontecem uma vez. O trabalho de verdade é o ciclo de avaliação: editar o <code>PROMPT_TEMPLATE</code>, rodar, ler a nota, comparar com a rodada anterior. Quando a nota melhora, o commit vai para <code>develop</code>; <code>main</code> só recebe releases.</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1120 600" role="img" aria-label="Workflow: setup, lessons and dataset run once; then the eval loop of edit prompt, run eval, read report, compare repeats until the score improves; then commit to develop and merge to main.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g style="color:var(--ink)">
+<text class="small" x="20" y="24">uma vez</text>
+
+<rect class="b" x="20" y="40" width="320" height="120" rx="8"/>
+<circle class="dot" cx="44" cy="66" r="13"/><text class="num" x="44" y="71" text-anchor="middle">1</text>
+<text class="t" x="66" y="72">Preparar</text>
+<text class="mono" x="40" y="100">python3 -m venv .venv</text>
+<text class="mono" x="40" y="120">pip install -e .</text>
+<text class="mono" x="40" y="140">ant auth login</text>
+
+<rect class="b" x="400" y="40" width="320" height="120" rx="8"/>
+<circle class="dot" cx="424" cy="66" r="13"/><text class="num" x="424" y="71" text-anchor="middle">2</text>
+<text class="t" x="446" y="72">Aprender</text>
+<text class="mono" x="420" y="100">python lessons/multi_turn.py</text>
+<text class="small" x="420" y="122">uma aula por script, imprime a resposta</text>
+<text class="small" x="420" y="142">1–2 chamadas pagas cada</text>
+
+<rect class="b" x="780" y="40" width="320" height="120" rx="8"/>
+<circle class="dot" cx="804" cy="66" r="13"/><text class="num" x="804" y="71" text-anchor="middle">3</text>
+<text class="t" x="826" y="72">Criar o dataset</text>
+<text class="mono" x="800" y="100">python evals/generate_dataset.py</text>
+<text class="small" x="800" y="122">grava aws_tasks.json (12 tarefas)</text>
+<text class="small" x="800" y="142">recusa se o arquivo já existe</text>
+
+<path class="a" d="M340 100H398" marker-end="url(#ar)"/>
+<path class="a" d="M720 100H778" marker-end="url(#ar)"/>
+<path class="a" d="M940 160V196H155V246" marker-end="url(#ar)"/>
+<text class="lbl" x="548" y="192" text-anchor="middle">dataset versionado no git, fica fixo</text>
+
+<!-- loop -->
+<rect class="zone" x="20" y="214" width="1080" height="236" rx="14"/>
+<text class="small" x="40" y="236" style="fill:var(--green);font-weight:600">ciclo de avaliação, quantas vezes for preciso</text>
+
+<rect class="bl" x="40" y="250" width="230" height="110" rx="8"/>
+<circle class="dotg" cx="64" cy="276" r="13"/><text class="num" x="64" y="281" text-anchor="middle">4</text>
+<text class="t" x="86" y="282">Editar o prompt</text>
+<text class="mono" x="60" y="310">PROMPT_TEMPLATE</text>
+<text class="small" x="60" y="330">em evals/run_eval.py</text>
+<text class="small" x="60" y="348">uma mudança por vez</text>
+
+<rect class="bl" x="310" y="250" width="250" height="110" rx="8"/>
+<circle class="dotg" cx="334" cy="276" r="13"/><text class="num" x="334" y="281" text-anchor="middle">5</text>
+<text class="t" x="356" y="282">Rodar a avaliação</text>
+<text class="mono" x="330" y="310">run_eval.py --limit 3</text>
+<text class="mono" x="330" y="330">run_eval.py</text>
+<text class="small" x="330" y="348">2 chamadas por caso (24 no total)</text>
+
+<rect class="bl" x="600" y="250" width="230" height="110" rx="8"/>
+<circle class="dotg" cx="624" cy="276" r="13"/><text class="num" x="624" y="281" text-anchor="middle">6</text>
+<text class="t" x="646" y="282">Ler o relatório</text>
+<text class="small" x="620" y="310">nota por caso: sintaxe + modelo</text>
+<text class="small" x="620" y="330">linhas ERROR à parte</text>
+<text class="small" x="620" y="348">média final</text>
+
+<rect class="bl" x="870" y="250" width="210" height="110" rx="8"/>
+<circle class="dotg" cx="894" cy="276" r="13"/><text class="num" x="894" y="281" text-anchor="middle">7</text>
+<text class="t" x="916" y="282">Comparar</text>
+<text class="mono" x="890" y="310">evals/results/*.json</text>
+<text class="small" x="890" y="330">cada arquivo guarda o</text>
+<text class="small" x="890" y="348">prompt e as notas</text>
+
+<path class="ag" d="M270 305H308" marker-end="url(#ar)" style="color:var(--green)"/>
+<path class="ag" d="M560 305H598" marker-end="url(#ar)" style="color:var(--green)"/>
+<path class="ag" d="M830 305H868" marker-end="url(#ar)" style="color:var(--green)"/>
+<path class="ag" d="M975 360V410H155V364" marker-end="url(#ar)" style="color:var(--green)"/>
+<text class="glbl" x="565" y="414" text-anchor="middle">a nota não melhorou: ajustar o prompt e repetir</text>
+<path class="ad" d="M445 360V392H500" marker-end="url(#ar)" style="color:var(--mute)"/>
+<text class="small" x="506" y="396">erro de API? investigar antes de mexer no prompt</text>
+
+<!-- git -->
+<path class="a" d="M1060 360V500H902" marker-end="url(#ar)"/>
+<text class="lbl" x="1068" y="440">melhorou</text>
+<text class="small" x="20" y="478">git</text>
+<rect class="b" x="600" y="470" width="300" height="64" rx="8"/>
+<circle class="dot" cx="624" cy="494" r="13"/><text class="num" x="624" y="499" text-anchor="middle">8</text>
+<text class="t" x="646" y="500">Commit em develop</text>
+<text class="small" x="620" y="522">prompt novo + código; results/ fica fora</text>
+<rect class="b" x="220" y="470" width="300" height="64" rx="8"/>
+<circle class="dot" cx="244" cy="494" r="13"/><text class="num" x="244" y="499" text-anchor="middle">9</text>
+<text class="t" x="266" y="500">Release em main</text>
+<text class="small" x="240" y="522">merge develop → main</text>
+<path class="a" d="M600 502H522" marker-end="url(#ar)"/>
+<text class="lbl" x="561" y="494" text-anchor="middle">quando estável</text>
+<path class="ad" d="M750 534V570H155V364" style="color:var(--mute)"/>
+<text class="small" x="452" y="566" text-anchor="middle">próxima aula do curso: volta ao ciclo com outro prompt ou dataset</text>
+</g>
+</svg>
+</div>
+<figcaption>Linhas pretas acontecem uma vez; verdes são o ciclo que se repete; tracejadas são desvios. Só o passo 3 e o ciclo (5) custam mais que poucas chamadas.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Cada etapa, com os comandos</h2>
+<div class="steps">
+<div class="step">
+<h3>1 · Preparar</h3>
+<p>Instala o pacote <code>academy</code> em modo editável, para que aulas e evals importem <code>academy.client</code> de qualquer pasta.</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+ant auth login   <span class="c"># or export ANTHROPIC_API_KEY</span></code></pre>
+</div>
+<div class="step">
+<h3>2 · Aprender</h3>
+<p>Cada script em <code>lessons/</code> é uma aula independente. Rode, leia a resposta, ajuste o código da aula.</p>
+<pre><code>python lessons/multi_turn.py
+python lessons/system_prompts.py
+python lessons/structured_data.py
+python lessons/streaming.py</code></pre>
+</div>
+<div class="step">
+<h3>3 · Criar o dataset</h3>
+<p>Uma única chamada gera 12 tarefas AWS (4 python, 4 json, 4 regex). O arquivo é versionado; para gerar de novo, apague-o de propósito.</p>
+<pre><code>python evals/generate_dataset.py
+<span class="c"># -> evals/datasets/aws_tasks.json</span></code></pre>
+</div>
+<div class="step g">
+<h3>4 · Editar o prompt</h3>
+<p>O prompt testado é <code>PROMPT_TEMPLATE</code> em <code>evals/run_eval.py</code>. Ele recebe <code>{task}</code> e <code>{format}</code> de cada caso. Mude uma coisa por rodada, para saber o que fez a nota mudar.</p>
+</div>
+<div class="step g">
+<h3>5 · Rodar a avaliação</h3>
+<p>Comece com poucos casos para checar que nada quebrou, depois rode tudo. São 4 casos em paralelo.</p>
+<pre><code>python evals/run_eval.py --limit 3   <span class="c"># smoke test</span>
+python evals/run_eval.py             <span class="c"># all 12</span></code></pre>
+</div>
+<div class="step g">
+<h3>6 e 7 · Ler e comparar</h3>
+<p>O terminal mostra uma linha por caso (nota, sintaxe, modelo) e a média. Linhas <code>ERROR</code> não entram na média, então confira quantas houve antes de comparar médias. O JSON salvo em <code>evals/results/</code> guarda o prompt usado e os pontos fortes e fracos apontados pelo juiz.</p>
+</div>
+<div class="step">
+<h3>8 · Commit em develop</h3>
+<p>Quando o prompt melhorou, faça o commit dele junto com o código. <code>results/</code> está no <code>.gitignore</code>; se quiser guardar uma rodada como referência, anote a média na mensagem do commit.</p>
+</div>
+<div class="step">
+<h3>9 · Release em main</h3>
+<p><code>develop</code> é o branch padrão de trabalho; <code>main</code> só recebe merges de <code>develop</code> em pontos estáveis do curso.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>O que cada etapa deixa para trás</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Etapa</th><th>Gera</th><th>No git?</th><th>Chamadas pagas</th></tr></thead>
+<tbody>
+<tr><td data-l="Etapa">1 Preparar</td><td data-l="Gera"><code>.venv/</code>, <code>*.egg-info/</code></td><td data-l="No git?">não</td><td data-l="Chamadas pagas">0</td></tr>
+<tr><td data-l="Etapa">2 Aprender</td><td data-l="Gera">só saída no terminal</td><td data-l="No git?">—</td><td data-l="Chamadas pagas">1–2 por aula</td></tr>
+<tr><td data-l="Etapa">3 Dataset</td><td data-l="Gera"><code>datasets/aws_tasks.json</code></td><td data-l="No git?">sim</td><td data-l="Chamadas pagas">1</td></tr>
+<tr><td data-l="Etapa">5 Avaliação</td><td data-l="Gera"><code>results/AAAAMMDD-HHMMSS.json</code></td><td data-l="No git?">não</td><td data-l="Chamadas pagas">2 × casos</td></tr>
+<tr><td data-l="Etapa">8 Commit</td><td data-l="Gera">novo <code>PROMPT_TEMPLATE</code> em develop</td><td data-l="No git?">sim</td><td data-l="Chamadas pagas">0</td></tr>
+</tbody></table></div>
+</div>
+</section>
