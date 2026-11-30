@@ -28,8 +28,12 @@ Solve the following task:
 
 
 def strip_code_fence(text):
-    match = re.fullmatch(r"```[\w-]*\n(.*?)\n?```", text.strip(), re.DOTALL)
-    return match.group(1) if match else text.strip()
+    text = text.strip()
+    match = re.fullmatch(r"```[\w-]*\n(.*?)\n?```", text, re.DOTALL)
+    # Only unwrap a single block; leave multi-block answers untouched
+    if match and "```" not in match.group(1):
+        return match.group(1)
+    return text
 
 
 def run_prompt(test_case):
